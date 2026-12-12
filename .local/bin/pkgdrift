@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# Compare ~/.config/packages with the installed system. Exits 1 if they
+# differ, so it can gate a script.
+
+list="${XDG_CONFIG_HOME:-$HOME/.config}/packages"
+
+listed="$(sed 's/#.*//' "$list" | awk NF | sort -u)"
+explicit="$(pacman -Qqe | sort)"
+installed="$(pacman -Qq | sort)"
+
+unlisted="$(comm -23 <(echo "$explicit") <(echo "$listed"))"
+missing="$(comm -23 <(echo "$listed") <(echo "$installed"))"
+
+if [ -n "$unlisted" ]; then
+	echo "Installed explicitly, not in $list:"
+	echo "$unlisted" | sed 's/^/  /'
+	echo "  Add each to the list, remove it (paru -Rns), or, if something"
+	echo "  else needs it, mark it a dependency (doas pacman -D --asdeps)."
+fi
+
+if [ -n "$missing" ]; then
+	[ -n "$unlisted" ] && echo
+	echo "Listed, not installed:"
+	echo "$missing" | sed 's/^/  /'
+fi
+
+[ -z "$unlisted" ] && [ -z "$missing" ]

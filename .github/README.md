@@ -1,7 +1,7 @@
 # dotfiles
 
 My Artix Linux (runit) setup: dwm, st, dmenu and dwmblocks on X11, zsh, lf,
-neovim, tmux, newsboat and neomutt. Laid out after Luke Smith's
+neovim, herdr, newsboat and neomutt. Laid out after Luke Smith's
 [voidrice](https://github.com/LukeSmithxyz/voidrice).
 
 ## Layout
@@ -18,8 +18,9 @@ Untracked files are hidden (`status.showUntrackedFiles no`).
 | `.config/zsh/.zshrc`, `prompt` | Interactive zsh: vi mode, completion, history, fzf, zoxide, mise, opam. |
 | `.config/x11/` | `xinitrc` (session bus, then dwm), `xprofile` (autostart), `xresources` (colors). `~/.xprofile` links here. |
 | `.config/crontab` | User cron jobs. |
+| `.config/paru/`, `.config/pacman/makepkg.conf` | paru and makepkg, both using doas. |
 | `.config/mise/config.toml` | Global tools from mise. |
-| `.config/packages` | Explicitly installed packages (`pacman -Qqe`). |
+| `.config/packages` | Packages for a fresh install, grouped and commented. |
 | `.local/bin/` | Scripts, all on PATH. `statusbar/` feeds dwmblocks, `cron/` runs from cron. |
 | `.github/README.md` | This file. |
 
@@ -34,29 +35,19 @@ linked to `~/.config/nvim`.
 
 ## Install
 
+On a fresh Artix install, as your user, with opendoas set up
+(`permit persist :wheel` in `/etc/doas.conf`):
+
 ```sh
-# Packages (AUR ones need paru).
-paru -S --needed - < <(curl -fsSL https://raw.githubusercontent.com/aktersnurra/dotfiles/master/.config/packages)
-
-# Dotfiles into $HOME. Move aside any file the checkout reports as in the way.
-git clone --bare https://github.com/aktersnurra/dotfiles.git ~/dotfiles
-dots() { git --git-dir="$HOME/dotfiles" --work-tree="$HOME" "$@"; }
-dots checkout
-dots config status.showUntrackedFiles no
-
-# Suckless programs.
-for p in dwm st dmenu dwmblocks slock; do
-	git clone "https://github.com/aktersnurra/$p.git" ~/.local/src/$p
-	(cd ~/.local/src/$p && doas make install)
-done
-
-# Tools, cron jobs and shell.
-mise install
-crontab ~/.config/crontab
-chsh -s /bin/zsh
+curl -fsSLo bootstrap https://raw.githubusercontent.com/aktersnurra/dotfiles/master/.local/bin/bootstrap
+bash bootstrap
 ```
 
-Log in on tty1 and X starts.
+[`bootstrap`](../.local/bin/bootstrap) checks out the dotfiles, builds paru,
+installs `.config/packages`, builds the suckless programs, enables the runit
+services, runs `mise install`, loads the crontab and switches the shell to zsh.
+Each step skips what is already done, so rerun it after fixing a failure. Log
+in on tty1 afterwards and X starts.
 
 ## Day to day
 
@@ -64,7 +55,8 @@ Log in on tty1 and X starts.
 - `dua`: push the dotfiles to every remote.
 - `ref`: rebuild shortcuts after editing `bm-dirs` or `bm-files`.
 - `se`: pick a script in `~/.local/bin` and edit it.
-- `pacman -Qqe > ~/.config/packages`: refresh the package list.
+- `pkgdrift`: compare `.config/packages` with what is installed. Add new
+  packages to the list by hand, in their group.
 - `mise up`: update the tools in the global mise config.
 
 ## Keys worth knowing

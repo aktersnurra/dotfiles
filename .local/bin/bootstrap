@@ -1,0 +1,86 @@
+#!/bin/bash
+
+# Set up a fresh Artix install for the current user: dotfiles, paru,
+# packages, suckless programs, runit services, mise tools, crontab and shell.
+# Each step skips what is already done, so it is safe to rerun.
+#
+# Needs: a user in group wheel, opendoas installed and /etc/doas.conf
+# allowing it (e.g. "permit persist :wheel"). The dotfiles' makepkg and paru
+# configs use doas.
+#
+# Fresh machine (download first: the script prompts, so stdin must be the
+# terminal, not a pipe):
+#   curl -fsSLo bootstrap https://raw.githubusercontent.com/aktersnurra/dotfiles/master/.local/bin/bootstrap
+#   bash bootstrap
+
+set -euo pipefail
+
+github="https://github.com/aktersnurra"
+suckless=(dwm st dmenu dwmblocks slock)
+services=(dbus logind udevd socklog cronie chrony sshd NetworkManager bluetoothd
+	iptables fail2ban tailscale docker postgresql)
+
+step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
+dots() { git --git-dir="$HOME/dotfiles" --work-tree="$HOME" "$@"; }
+
+if ! doas true; then
+	echo "doas does not work for $USER. Install opendoas and add to /etc/doas.conf:" >&2
+	echo "  permit persist :wheel" >&2
+	exit 1
+fi
+
+step "Build tools and git"
+doas pacman -S --needed --noconfirm base-devel git
+
+step "Dotfiles"
+if [ ! -d "$HOME/dotfiles" ]; then
+	git clone --bare "$github/dotfiles.git" "$HOME/dotfiles"
+	if ! dots checkout; then
+		echo "Move the files listed above out of the way, then rerun bootstrap." >&2
+		exit 1
+	fi
+	dots config status.showUntrackedFiles no
+else
+	echo "$HOME/dotfiles exists, skipping."
+fi
+
+step "paru"
+if ! command -v paru >/dev/null; then
+	build="$(mktemp -d)"
+	git clone https://aur.archlinux.org/paru.git "$build"
+	(cd "$build" && makepkg -si --noconfirm)
+	rm -rf "$build"
+else
+	echo "paru is installed, skipping."
+fi
+
+step "Packages"
+mapfile -t packages < <(sed 's/#.*//' "$HOME/.config/packages" | awk NF)
+paru -S --needed "${packages[@]}"
+
+step "Suckless programs"
+mkdir -p "$HOME/.local/src"
+for p in "${suckless[@]}"; do
+	[ -d "$HOME/.local/src/$p" ] || git clone "$github/$p.git" "$HOME/.local/src/$p"
+	(cd "$HOME/.local/src/$p" && make && doas make install)
+done
+
+step "runit services"
+for s in "${services[@]}"; do
+	if [ ! -d "/etc/runit/sv/$s" ]; then
+		echo "No runit service $s, skipping."
+	elif [ ! -e "/run/runit/service/$s" ]; then
+		doas ln -s "/etc/runit/sv/$s" /run/runit/service/
+		echo "Enabled $s."
+	fi
+done
+
+step "mise tools, crontab, shortcuts and shell"
+mise install
+crontab "$HOME/.config/crontab"
+"$HOME/.local/bin/shortcuts"
+if [ "$(getent passwd "$USER" | cut -d: -f7)" != /bin/zsh ]; then
+	chsh -s /bin/zsh
+fi
+
+step "Done. Log out and back in on tty1 to start X."
