@@ -125,6 +125,9 @@ wget
 lynx
 lnav
 tokei
+atool
+moreutils
+perl-file-mimeinfo
 
 # Mail, news and chat
 neomutt

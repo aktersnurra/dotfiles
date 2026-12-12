@@ -73,9 +73,17 @@ cmd copyto ${{
 cmd setbg "$1"
 cmd bulkrename $vidir
 
+# Pick a bookmarked directory with fzf and cd there. bm-dirs holds
+# unexpanded paths such as ${XDG_CONFIG_HOME:-$HOME/.config}, hence the eval.
+cmd jump ${{
+	dir="$(sed -e 's/\s*#.*//' -e '/^$/d' -e 's/^\S*\s*//' "${XDG_CONFIG_HOME:-$HOME/.config}/shell/bm-dirs" | fzf)" || exit 0
+	eval "dir=$dir"
+	lf -remote "send $id cd \"$dir\""
+}}
+
 # Bindings
 map <c-f> $lf -remote "send $id select '$(fzf)'"
-map J $lf -remote "send $id cd $(sed -e 's/\s*#.*//' -e '/^$/d' -e 's/^\S*\s*//' ${XDG_CONFIG_HOME:-$HOME/.config}/shell/bm-dirs | fzf)"
+map J jump
 map gh
 map g top
 map D delete
