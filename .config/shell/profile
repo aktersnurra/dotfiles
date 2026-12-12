@@ -35,6 +35,11 @@ export TERMINFO_DIRS="$XDG_DATA_HOME/terminfo:/usr/share/terminfo"
 export JUPYTER_CONFIG_DIR="$XDG_DATA_HOME/.jupyter"
 export IPYTHONDIR="$XDG_DATA_HOME/.ipython"
 export CUDA_CACHE_PATH="$XDG_CACHE_HOME/nv"
+export TRITON_CACHE_DIR="$XDG_CACHE_HOME/triton"
+export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
+export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
+export TEXMFVAR="$XDG_CACHE_HOME/texlive/texmf-var"
+export JULIA_DEPOT_PATH="$XDG_DATA_HOME/julia:$JULIA_DEPOT_PATH"
 
 # Toolchains. Node, Erlang, Elixir and per-project tools come from mise
 # (activated in zshrc); OCaml comes from opam.
@@ -47,6 +52,10 @@ export CABAL_CONFIG="$XDG_CONFIG_HOME/cabal/config"
 export CABAL_DIR="$XDG_DATA_HOME/cabal"
 export CABAL_BUILDDIR="$XDG_CACHE_HOME/cabal"
 export OPAMROOT="/storage2/opam"
+export MIX_HOME="$XDG_DATA_HOME/mix"
+export HEX_HOME="$XDG_CACHE_HOME/hex"
+export ELAN_HOME="$XDG_DATA_HOME/elan"
+export PATH="$ELAN_HOME/bin:$PATH"
 # /etc/profile.d/cuda.sh and ld.so.conf.d cover the rest of CUDA.
 export LD_LIBRARY_PATH="/opt/cuda/extras/CUPTI/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
