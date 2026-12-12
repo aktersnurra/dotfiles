@@ -8,8 +8,7 @@ cfa	${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliasrc
 cfz	${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zshrc
 cfx	${XDG_CONFIG_HOME:-$HOME/.config}/x11/xprofile
 cfr	${XDG_CONFIG_HOME:-$HOME/.config}/x11/xresources
-cft	${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf
-cfs	${XDG_CONFIG_HOME:-$HOME/.config}/sesh/sesh.toml
+cfh	${XDG_CONFIG_HOME:-$HOME/.config}/herdr/config.toml
 cfm	${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml
 cfl	${XDG_CONFIG_HOME:-$HOME/.config}/lf/lfrc
 cfL	${XDG_CONFIG_HOME:-$HOME/.config}/lf/scope

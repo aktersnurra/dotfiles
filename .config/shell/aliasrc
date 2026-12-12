@@ -28,7 +28,6 @@ alias \
 	bc="bc -ql" \
 	mkd="mkdir -pv" \
 	ffmpeg="ffmpeg -hide_banner" \
-	tmux="tmux -u" \
 	wget='wget --hsts-file="$XDG_DATA_HOME/wget-hsts"' \
 	monerod='monerod --data-dir "$XDG_DATA_HOME/bitmonero"'
 
