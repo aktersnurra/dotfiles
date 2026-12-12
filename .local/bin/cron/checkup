@@ -1,0 +1,14 @@
+#!/bin/sh
+
+# Run from cron. Lists upgradable packages without touching pacman's real
+# sync database: checkupdates syncs a private copy, so installing a package
+# later can never become a partial upgrade. The statusbar reads the list.
+
+list="${XDG_CACHE_HOME:-$HOME/.cache}/pacupdates"
+
+{
+	checkupdates 2>/dev/null
+	paru -Qua 2>/dev/null
+} | grep -Fv '[ignored]' >"$list.tmp" && mv "$list.tmp" "$list"
+
+pkill -RTMIN+8 "${STATUSBAR:-dwmblocks}"

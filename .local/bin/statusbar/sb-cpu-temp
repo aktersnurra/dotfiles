@@ -6,7 +6,7 @@ case $BLOCK_BUTTON in
 	3) notify-send "󰇄 CPU module " "\- Shows CPU temperature.
 - Click to show intensive processes.
 - Middle click to open htop." ;;
-	6) "$TERMINAL" -e "$EDITOR" "$0" ;;
+	6) setsid -f "$TERMINAL" -e "$EDITOR" "$0" ;;
 esac
 
 sensors | awk '/Tctl/ {print "󰔏" $2}'

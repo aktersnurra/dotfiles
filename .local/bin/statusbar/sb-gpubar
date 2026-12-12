@@ -1,30 +1,33 @@
 #!/bin/sh
 
-# Module showing GPU load as a changing bar.
+# Shows GPU load and memory use as bars, plus temperature. Prints nothing when
+# the driver cannot be queried (for example after a driver upgrade, until
+# reboot).
 
 case $BLOCK_BUTTON in
-2) setsid -f "$TERMINAL" -e gpuwatch ;;
-3) notify-send "󰢮 GPU load module" "The bars represents
-GPU utilization and memory allocation" ;;
-6) "$TERMINAL" -e "$EDITOR" "$0" ;;
+	2) setsid -f "$TERMINAL" -e watch -n1 nvidia-smi ;;
+	3) notify-send "󰢮 GPU load module" "The bars show GPU utilization and memory use.
+- Middle click to watch nvidia-smi." ;;
+	6) setsid -f "$TERMINAL" -e "$EDITOR" "$0" ;;
 esac
 
-memutil=$(nvidia-smi --query-gpu=utilization.gpu --format=csv | awk 'FNR == 2 {print $1}')
-gpuutil=$(nvidia-smi --query-gpu=utilization.memory --format=csv | awk 'FNR == 2 {print $1}')
-temp=$(nvidia-smi --query-gpu=temperature.gpu --format=csv | awk 'FNR == 2 {print $1}')
-printf ""
-for var in $memutil $gpuutil; do
-	case "$var" in
-	[0-9] | 1[0-9]) printf "▁" ;;
-	2[0-9]) printf "▂" ;;
-	3[0-9]) printf "▃" ;;
-	4[0-9]) printf "▄" ;;
-	5[0-9]) printf "▅" ;;
-	6[0-9]) printf "▆" ;;
-	7[0-9]) printf "▇" ;;
-	8[0-9]) printf "█" ;;
-	*) printf "█" ;;
+stats="$(nvidia-smi --query-gpu=utilization.gpu,utilization.memory,temperature.gpu \
+	--format=csv,noheader,nounits 2>/dev/null)" || exit 0
+IFS=', ' read -r gpu mem temp <<-EOS
+	$stats
+EOS
+
+bar() {
+	case "$1" in
+		[0-9] | 1[0-9]) printf "▁" ;;
+		2[0-9]) printf "▂" ;;
+		3[0-9]) printf "▃" ;;
+		4[0-9]) printf "▄" ;;
+		5[0-9]) printf "▅" ;;
+		6[0-9]) printf "▆" ;;
+		7[0-9]) printf "▇" ;;
+		*) printf "█" ;;
 	esac
-done
-printf " 󰔏$temp°C"
-printf "\\n"
+}
+
+printf "%s%s 󰔏%s°C\n" "$(bar "$gpu")" "$(bar "$mem")" "$temp"

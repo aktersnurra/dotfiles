@@ -1,24 +1,40 @@
 #!/bin/sh
 
-# Show wifi 󰤨 and percent strength or 󰤫 if none.
+# Show wifi 󰤨 and percent strength, 󰤫 if not connected, 󰤮 if disabled.
 # Show 󰖟 if connected to ethernet or 󱇎 if none.
-# Show 󱎚 if a vpn connection is active
+# Show 󱎚 if a VPN (tun, wireguard or tailscale) is up.
 
 case $BLOCK_BUTTON in
-	1) "$TERMINAL" -e nmtui; pkill -RTMIN+4 dwmblocks ;;
+	1) setsid -w -f "$TERMINAL" -e nmtui; pkill -RTMIN+4 "${STATUSBAR:-dwmblocks}" ;;
 	3) notify-send "󰖟 Internet module" "\- Click to connect
+󰤮: wifi disabled
 󰤫: no wifi connection
 󰤨: wifi connection with quality
 󱇎: no ethernet
 󰖟: ethernet working
-󱎚: vpn is active
-" ;;
-	6) "$TERMINAL" -e "$EDITOR" "$0" ;;
+󱎚: vpn is active" ;;
+	6) setsid -f "$TERMINAL" -e "$EDITOR" "$0" ;;
 esac
 
-case "$(cat /sys/class/net/w*/operstate 2>/dev/null)" in
-	down) wifiicon="󰤫 " ;;
-	up) wifiicon="$(awk '/^\s*w/ { print "󰤨", int($3 * 100 / 70) "% " }' /proc/net/wireless)" ;;
-esac
+# Wifi, only on machines with a wireless interface.
+for w in /sys/class/net/w*; do
+	[ -e "$w" ] || break
+	if [ "$(cat "$w/operstate")" = up ]; then
+		wifiicon="$(awk '/^\s*w/ { print "󰤨", int($3 * 100 / 70) "% " }' /proc/net/wireless)"
+	elif [ "$(cat "$w/flags")" = 0x1003 ]; then
+		wifiicon="󰤫 "
+	else
+		wifiicon="󰤮 "
+	fi
+done
 
-printf "%s%s%s\n" "$wifiicon" "$(sed "s/down/󱇎/;s/up/󰖟/" /sys/class/net/e*/operstate 2>/dev/null)" "$(sed "s/.*/󱎚/" /sys/class/net/tun*/operstate 2>/dev/null)"
+# Ethernet: up if any wired interface is up.
+ethericon="󱇎"
+grep -qx up /sys/class/net/e*/operstate 2>/dev/null && ethericon="󰖟"
+
+# VPN
+for v in /sys/class/net/tun* /sys/class/net/wg* /sys/class/net/tailscale*; do
+	[ -e "$v" ] && vpnicon=" 󱎚" && break
+done
+
+printf "%s%s%s\n" "$wifiicon" "$ethericon" "$vpnicon"

@@ -1,0 +1,7 @@
+# User crontab. Install with: crontab ~/.config/crontab
+# Each job sources the login profile (PATH, XDG dirs) and the running X
+# session's bus and display, written by xinitrc, for notify-send and xdotool.
+
+*/5 * * * * . "$HOME/.config/shell/profile"; [ -f "$HOME/.cache/x-session-env" ] && . "$HOME/.cache/x-session-env"; /usr/local/bin/mailsync
+*/20 * * * * . "$HOME/.config/shell/profile"; [ -f "$HOME/.cache/x-session-env" ] && . "$HOME/.cache/x-session-env"; ~/.local/bin/cron/newsup
+0 * * * * . "$HOME/.config/shell/profile"; ~/.local/bin/cron/checkup
