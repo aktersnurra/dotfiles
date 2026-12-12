@@ -2,11 +2,19 @@
 
 # xinitrc runs automatically when you run startx.
 
+# Start one session bus before anything else, so the programs xprofile
+# autostarts (dunst, pipewire) and everything dwm launches share it.
+# Without this, dbus-update-activation-environment autolaunches one bus and
+# dbus-launch starts a second for dwm.
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
+	eval "$(dbus-launch --sh-syntax --exit-with-x11)"
+fi
+dbus-update-activation-environment --all
+
 if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/x11/xprofile" ]; then
 	. "${XDG_CONFIG_HOME:-$HOME/.config}/x11/xprofile"
 else
 	. "$HOME/.xprofile"
 fi
 
-dbus-update-activation-environment --all
-dbus-launch ssh-agent dwm
+ssh-agent dwm
