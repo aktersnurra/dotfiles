@@ -25,6 +25,7 @@ pacman-contrib
 man-db
 man-pages
 plocate
+dmidecode
 
 # Disks
 btrfs-progs
