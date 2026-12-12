@@ -8,7 +8,7 @@ setbg &			  # Set the background with the `setbg` script
 dwmblocks &   # Status bar
 xrdb "${XDG_CONFIG_HOME:-$HOME/.config}/x11/xresources" & xrdbpid=$!
 
-autostart="xcompmgr dunst unclutter xbanish pipewire remapd"
+autostart="dunst unclutter xbanish pipewire remapd"
 
 for program in $autostart; do
 	pidof -sx "$program" || "$program" &

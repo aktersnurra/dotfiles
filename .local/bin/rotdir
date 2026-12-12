@@ -1,0 +1,22 @@
+#!/bin/sh
+
+# Print the files in the current directory starting from the given one and
+# wrapping around, so an image viewer opened on the 15th image steps to the
+# 16th on "next". Used by lf to feed nsxiv.
+
+[ -z "$1" ] && echo "usage: rotdir file" >&2 && exit 1
+
+base="$(basename "$1")"
+before=""
+found=""
+
+for i in *; do
+	[ "$i" = "$base" ] && found=1
+	if [ -n "$found" ]; then
+		echo "$i"
+	else
+		before="$before$i
+"
+	fi
+done
+printf '%s' "$before"
