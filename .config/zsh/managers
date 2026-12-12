@@ -1,10 +1,10 @@
 # Language managers
 
-# Init fnm (node manager)
-eval "$(fnm env)"
+# mise (node, elixir and whatever a project's mise.toml pins)
+command -v mise > /dev/null && eval "$(mise activate zsh)"
 
 # Ocaml
-[[ ! -r '/home/aktersnurra/.config/opam/opam-init/init.zsh' ]] || source '/home/aktersnurra/.config/opam/opam-init/init.zsh' > /dev/null 2> /dev/null
+[[ ! -r '/storage2/opam/opam-init/init.zsh' ]] || source '/storage2/opam/opam-init/init.zsh' > /dev/null 2> /dev/null
 eval "$(opam env)"
 
 # zoxide

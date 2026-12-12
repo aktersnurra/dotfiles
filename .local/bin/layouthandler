@@ -11,7 +11,7 @@ us)
 	notify-send "Layout Changed." "Keyboard set to $alt_layout."
 	;;
 *)
-	setxkbmap -layout us
+	setxkbmap -layout us -variant altgr-intl
 	notify-send "Layout Changed." "Keyboard set to us."
 	;;
 esac
