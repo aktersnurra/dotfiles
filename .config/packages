@@ -1,5 +1,6 @@
 abook
 alsa-utils
+amd-ucode
 archlinux-keyring
 artix-archlinux-support
 aura-git
@@ -17,6 +18,7 @@ bluez
 bluez-runit
 bluez-utils
 btrfs-progs
+caddy
 chrony
 chrony-runit
 cloc
@@ -34,7 +36,9 @@ dhcpcd
 dhcpcd-runit
 dino
 discord
+dmidecode
 docbook-xsl
+docker-compose
 docker-runit
 dosfstools
 dunst
@@ -44,6 +48,9 @@ elixir
 elogind-runit
 esysusers
 etmpfiles
+ex-vi-compat
+fail2ban
+fail2ban-runit
 fakeroot
 fd
 fennel
@@ -63,7 +70,9 @@ ghcup-hs-bin
 git
 git-lfs
 git-remote-gcrypt
+github-cli
 go
+google-chrome
 grep
 groff
 grub
@@ -71,15 +80,19 @@ gucharmap
 gzip
 htop
 hugo
+iptables-runit
 isync
 jq
 julia
 kicad
 lazygit
+lazyjj
 lf
 libconfig
 libffi7
+libfido2
 libnotify
+libreoffice-fresh
 librewolf
 libtool
 libxft-bgra-git
@@ -88,6 +101,7 @@ linux-firmware
 linux-headers
 linux-lts
 linux-lts-headers
+lnav
 lua
 luarocks
 lynx
@@ -96,6 +110,7 @@ make
 man-db
 man-pages
 md2vim
+mise
 monero
 mpv
 msmtp
@@ -115,6 +130,7 @@ ollama-cuda
 opam
 opendoas
 openssh
+openssh-runit
 openssl-1.1
 os-prober
 osqp
@@ -129,6 +145,7 @@ pass-otp
 patch
 pavucontrol
 pgcli
+pinentry-dmenu
 pipewire
 pipewire-alsa
 pipewire-jack
@@ -156,13 +173,18 @@ socklog
 sqlfmt-bin
 steam
 steam-fonts
+sxiv
+tailscale
+tailscale-runit
 texinfo
 texlive-basic
 texlive-fontsextra
 texlive-fontsrecommended
+texlive-langeuropean
 texlive-latexextra
 texlive-mathscience
 texlive-xetex
+tigervnc
 tmux
 tokei
 tokyocabinet
@@ -178,7 +200,6 @@ unclutter
 urlview
 uv
 vale
-vi
 wget
 which
 woff2-font-awesome
@@ -196,8 +217,10 @@ xorg-xset
 xsel
 xwallpaper
 yamllint
+yubikey-manager
 zathura
 zathura-pdf-poppler
+zig
 zoxide
 zsh
 zsync

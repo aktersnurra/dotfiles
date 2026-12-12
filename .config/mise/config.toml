@@ -1,0 +1,15 @@
+# Agent branches pulled from ADE workbenches carry mise.toml files, and an
+# [env] or [hooks] section runs when mise loads one. Paranoid mode makes every
+# project config wait for `mise trust`, again after each change.
+[settings]
+paranoid = true
+
+[tools]
+# Replaces fnm's default. A project that needs another version pins it in its
+# own mise.toml.
+node = "26"
+
+# User-level CLIs, updated with `mise up`.
+"github:agavra/tuicr" = "latest"
+herdr = "latest"
+jj = "latest"
