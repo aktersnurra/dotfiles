@@ -11,6 +11,10 @@ if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
 fi
 dbus-update-activation-environment --all
 
+# Let cron jobs reach this session's bus and display (notify-send, xdotool).
+printf 'export DBUS_SESSION_BUS_ADDRESS="%s" DISPLAY="%s"\n' \
+	"$DBUS_SESSION_BUS_ADDRESS" "$DISPLAY" >"${XDG_CACHE_HOME:-$HOME/.cache}/x-session-env"
+
 if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/x11/xprofile" ]; then
 	. "${XDG_CONFIG_HOME:-$HOME/.config}/x11/xprofile"
 else
