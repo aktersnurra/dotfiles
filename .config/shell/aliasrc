@@ -3,44 +3,54 @@
 # Use neovim for vim if present.
 [ -x "$(command -v nvim)" ] && alias vim="nvim" vimdiff="nvim -d"
 
-# Use XINITRC variable if file exists.
-[ -f "$XINITRC" ] && alias startx="startx $XINITRC"
+# Use $XINITRC variable if file exists.
+[ -f "$XINITRC" ] && alias startx='startx $XINITRC'
 
-# sudo not required for some system commands.
-for x in mount unmount sv pacman updatedb su reboot; do
-	alias "$x=doas $x"
-done
+[ -f "$MBSYNCRC" ] && alias mbsync='mbsync -c $MBSYNCRC'
+
+# doas not required for some system commands.
+alias sudo="doas"
+for command in mount umount sv pacman updatedb su shutdown poweroff reboot; do
+	alias $command="doas $command"
+done; unset command
+
+# Pick a script in ~/.local/bin and edit it.
+se() {
+	choice="$(find ~/.local/bin -mindepth 1 -printf '%P\n' | fzf)"
+	[ -f "$HOME/.local/bin/$choice" ] && $EDITOR "$HOME/.local/bin/$choice"
+}
 
 # Verbosity and settings that you pretty much just always are going to want.
 alias \
 	cp="cp -iv" \
 	mv="mv -iv" \
-	rm="rm -viI" \
+	rm="rm -vI" \
 	bc="bc -ql" \
 	mkd="mkdir -pv" \
-	ffmpeg="ffmpeg -hide_banner"
+	ffmpeg="ffmpeg -hide_banner" \
+	tmux="tmux -u" \
+	wget='wget --hsts-file="$XDG_DATA_HOME/wget-hsts"' \
+	monerod='monerod --data-dir "$XDG_DATA_HOME/bitmonero"'
 
+# Colorize commands when possible.
 alias \
 	ls="ls -ahlN --color=auto --group-directories-first" \
 	grep="grep --color=auto" \
-	diff="diff --color=auto"
+	diff="diff --color=auto" \
+	ip="ip -color=auto"
 
-# My aliases for different programs
+# These common commands are just too long! Abbreviate them.
 alias \
-	lg="lazygit" \
-	gpuwatch="watch -n1 nvidia-smi" \
-	zsource="source $HOME/.config/zsh/.zshrc" \
-	sdn="sudo shutdown -h now" \
-	e="$EDITOR" \
-	v="$EDITOR" \
-	p="sudo pacman" \
-	dots="/usr/bin/git --git-dir=$HOME/dotfiles/ --work-tree=$HOME" \
+	e='$EDITOR' \
+	v='$EDITOR' \
+	p="pacman" \
 	z="zathura" \
-	mbsync="mbsync -c $MBSYNCRC" \
-	monerod="monerod --data-dir ""$XDG_DATA_HOME/bitmonero" \
-	wget="wget --hsts-file=$XDG_DATA_HOME/wget-hsts" \
+	lg="lazygit" \
+	sdn="shutdown -h now" \
 	hss="hugo server --noHTTPCache" \
-	tmux="tmux -u"
+	gpuwatch="watch -n1 nvidia-smi" \
+	zsource='source "$ZDOTDIR/.zshrc"' \
+	ref='shortcuts >/dev/null; for rc in shortcutrc shortcutenvrc zshnameddirrc; do source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/$rc"; done; unset rc'
 
 # git
 alias \
@@ -53,15 +63,13 @@ alias \
 	gl="git log" \
 	gm="git merge" \
 	gw="git worktree" \
-  gpl="git pull" \
-  gph="git push" \
-  gf="git fetch"
+	gpl="git pull" \
+	gph="git push" \
+	gf="git fetch"
 
-# Pushing to multiple git repositories
+# Dotfiles live in a bare repo with $HOME as the work tree.
+alias dots='git --git-dir="$HOME/dotfiles" --work-tree="$HOME"'
+
+# Push to every remote.
 alias gua="git remote | xargs -L1 git push --all"
-alias dua="dots remote | xargs -L1 git --git-dir=$HOME/dotfiles/ --work-tree=$HOME push --all"
-
-# Doas smooth transition
-alias sudo="doas"
-
-alias wget=wget --hsts-file="$XDG_DATA_HOME/wget-hsts"
+alias dua='dots remote | xargs -L1 git --git-dir="$HOME/dotfiles" --work-tree="$HOME" push --all'
