@@ -1,0 +1,19 @@
+#!/bin/sh
+
+# Take a screenshot, save it under ~/Pictures/screenshots and copy it to the
+# clipboard.
+# Usage: screenshot [select|window|full]   (default: select)
+
+dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/screenshots"
+file="$dir/$(date +%Y-%m-%d_%H%M%S).png"
+mkdir -p "$dir"
+
+case "${1:-select}" in
+	select) scrot --select --freeze --quality 100 "$file" ;;
+	window) scrot --focused --border --quality 100 "$file" ;;
+	full) scrot --quality 100 "$file" ;;
+	*) echo "usage: screenshot [select|window|full]" >&2 && exit 1 ;;
+esac || exit 1
+
+xclip -selection clipboard -t image/png -i "$file"
+notify-send -i "$file" "Screenshot saved" "${file#"$HOME"/} (copied to clipboard)"
